@@ -21,14 +21,9 @@ let populate (acc : (string, string list) Hashtbl.t) (x : string) =
   |> List.iter (fun x ->
       if Hashtbl.mem acc x then begin
         let old_value = Hashtbl.find acc x in
-        Hashtbl.replace acc x (List.sort_uniq compare (v @ old_value))
+        Hashtbl.replace acc x (List.sort_uniq compare (k :: old_value))
       end
       else Hashtbl.add acc x [ k ]);
-
-  acc
-  |> Hashtbl.iter (fun (x, y) ->
-      print_endline x;
-      List.iter (fun a -> print_string a));
   acc
 
 let gen_new_visited n =
@@ -87,6 +82,7 @@ let () =
     |> List.map (fun (corner, n) ->
         bfs tbl [ corner ] (Hashtbl.create (Hashtbl.length tbl)))
   in
+  corners |> List.iter (fun (x, y) -> print_endline x);
   diagonals |> List.concat
   |> List.fold_left
        (fun acc x ->
@@ -94,7 +90,7 @@ let () =
          new_tbl)
        (Hashtbl.create 1000)
   |> Hashtbl.to_seq
-  |> Seq.iter (fun (k, v) -> print_endline k)
+  |> Seq.iter (fun (k, v) -> print_int v)
 (*
   |> Seq.filter (fun (k, v) -> v = 4)
   |> Seq.uncons |> print_endline
